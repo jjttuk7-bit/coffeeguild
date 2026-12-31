@@ -75,6 +75,28 @@ export interface Recipe {
   replications: ReplicationLog[];
 }
 
+export interface RecipePreset {
+  id: string;
+  name: string;
+  beanName: string;
+  roastery: string;
+  origin: string;
+  process: string;
+  roastLevel: RoastLevel;
+  brewer: BrewMethod;
+  grinder: string;
+  grindSetting: string;
+  waterTempC: number;
+  doseG: number;
+  waterG: number;
+  beverageWeightG: number;
+  totalTimeSec: number;
+  extractionMode: ExtractionMode;
+  tds?: number;
+  steps: ExtractionStep[];
+  flavorNotes: string[];
+}
+
 export interface CuppingScoreSet {
   fragranceAroma: number;
   flavor: number;

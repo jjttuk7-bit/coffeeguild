@@ -10,6 +10,7 @@ import {
   Plus,
   RotateCcw,
   Save,
+  Bookmark,
   Search,
   Trash2,
   X,
@@ -22,6 +23,7 @@ import {
   GuildProfile,
   GuildRank,
   Recipe,
+  RecipePreset,
   RecipeSubTab,
   ReplicationLog,
   RoastLevel,
@@ -76,6 +78,9 @@ interface RecipeWorkspaceProps {
   costPresets: CostPreset[];
   onSaveCostPreset: (preset: CostPreset) => void;
   onDeleteCostPreset: (id: string) => void;
+  recipePresets: RecipePreset[];
+  onSaveRecipePreset: (preset: RecipePreset) => void;
+  onDeleteRecipePreset: (id: string) => void;
   onResetDraft: () => void;
   onNotify: (msg: string, tone?: 'success' | 'info') => void;
 }
@@ -97,6 +102,9 @@ export function RecipeWorkspace({
   costPresets,
   onSaveCostPreset,
   onDeleteCostPreset,
+  recipePresets,
+  onSaveRecipePreset,
+  onDeleteRecipePreset,
   onResetDraft,
   onNotify,
 }: RecipeWorkspaceProps) {
@@ -105,6 +113,7 @@ export function RecipeWorkspace({
   const [brewerFilter, setBrewerFilter] = useState<BrewMethod | '전체'>('전체');
   const [scopeFilter, setScopeFilter] = useState<'all_public' | 'mine' | 'verified'>('all_public');
   const [sortOrder, setSortOrder] = useState<'latest' | 'replications' | 'rating'>('latest');
+  const [selectedRecipePresetId, setSelectedRecipePresetId] = useState('');
 
   // Flavor tag input helper
   const [flavorInput, setFlavorInput] = useState(draftRecipe.flavorNotes.join(', '));
@@ -242,6 +251,7 @@ export function RecipeWorkspace({
       const first = beanRecipes[0];
       return {
         beanName,
+        recipeId: first.id,
         roastery: first.roastery,
         origin: first.origin,
         process: first.process,
@@ -282,6 +292,122 @@ export function RecipeWorkspace({
     onSelectRecipeId(null);
     onSubTabChange('tool');
     onNotify(isClone ? '내 레시피 노트로 복제했습니다.' : '레시피를 편집기로 불러왔습니다.');
+  };
+
+  const handleUseRecentSettings = () => {
+    const recent = recipes
+      .filter((recipe) => recipe.isMine)
+      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
+
+    if (!recent) {
+      onNotify('저장된 내 레시피가 아직 없습니다.', 'info');
+      return;
+    }
+
+    const nextDraft: Recipe = {
+      ...draftRecipe,
+      beanName: recent.beanName,
+      roastery: recent.roastery,
+      origin: recent.origin,
+      process: recent.process,
+      roastLevel: recent.roastLevel,
+      brewer: recent.brewer,
+      grinder: recent.grinder,
+      grindSetting: recent.grindSetting,
+      waterTempC: recent.waterTempC,
+      doseG: recent.doseG,
+      waterG: recent.waterG,
+      beverageWeightG: recent.beverageWeightG,
+      totalTimeSec: recent.totalTimeSec,
+      tds: recent.tds,
+      extractionMode: recent.extractionMode,
+      steps: recent.steps.map((step) => ({ ...step, id: makeId('st') })),
+      flavorNotes: [...recent.flavorNotes],
+      title: '',
+      memo: '',
+      rating: undefined,
+      isPublic: false,
+      verified: false,
+      replications: [],
+    };
+    onDraftChange(nextDraft);
+    setFlavorInput(nextDraft.flavorNotes.join(', '));
+    onNotify('최근 세팅을 불러왔습니다. 결과만 입력해 저장해 보세요.');
+  };
+
+  const handleApplyRecipePreset = (presetId: string) => {
+    const preset = recipePresets.find((item) => item.id === presetId);
+    if (!preset) return;
+    const nextDraft: Recipe = {
+      ...draftRecipe,
+      ...preset,
+      id: draftRecipe.id,
+      title: '',
+      memo: '',
+      rating: undefined,
+      isPublic: false,
+      verified: false,
+      replications: [],
+      steps: preset.steps.map((step) => ({ ...step, id: makeId('st') })),
+    };
+    onDraftChange(nextDraft);
+    setFlavorInput(nextDraft.flavorNotes.join(', '));
+    setSelectedRecipePresetId(presetId);
+    onNotify(`'${preset.name}' 프리셋을 적용했습니다.`);
+  };
+
+  const handleSaveRecipePreset = () => {
+    const name = window.prompt('프리셋 이름을 입력해 주세요.', `${draftRecipe.brewer} 기본 세팅`);
+    if (!name?.trim()) return;
+    const preset: RecipePreset = {
+      id: makeId('preset'),
+      name: name.trim(),
+      beanName: draftRecipe.beanName,
+      roastery: draftRecipe.roastery,
+      origin: draftRecipe.origin,
+      process: draftRecipe.process,
+      roastLevel: draftRecipe.roastLevel,
+      brewer: draftRecipe.brewer,
+      grinder: draftRecipe.grinder,
+      grindSetting: draftRecipe.grindSetting,
+      waterTempC: draftRecipe.waterTempC,
+      doseG: draftRecipe.doseG,
+      waterG: draftRecipe.waterG,
+      beverageWeightG: draftRecipe.beverageWeightG,
+      totalTimeSec: draftRecipe.totalTimeSec,
+      extractionMode: draftRecipe.extractionMode,
+      tds: draftRecipe.tds,
+      steps: draftRecipe.steps.map((step) => ({ ...step, id: makeId('st') })),
+      flavorNotes: [...draftRecipe.flavorNotes],
+    };
+    onSaveRecipePreset(preset);
+    setSelectedRecipePresetId(preset.id);
+    onNotify('프리셋을 저장했습니다. 다음 기록부터 바로 적용할 수 있습니다.');
+  };
+
+  const handleStartFromBean = (recipeId: string) => {
+    const source = recipes.find((recipe) => recipe.id === recipeId);
+    if (!source) return;
+
+    const nextDraft: Recipe = {
+      ...draftRecipe,
+      beanName: source.beanName,
+      roastery: source.roastery,
+      origin: source.origin,
+      process: source.process,
+      roastLevel: source.roastLevel,
+      flavorNotes: [...source.flavorNotes],
+      title: '',
+      memo: '',
+      rating: undefined,
+      isPublic: false,
+      verified: false,
+      replications: [],
+    };
+    onDraftChange(nextDraft);
+    setFlavorInput(nextDraft.flavorNotes.join(', '));
+    onSubTabChange('tool');
+    onNotify('원두 정보가 입력된 새 레시피 기록을 시작합니다.');
   };
 
   const handleSaveCurrentDraft = () => {
@@ -461,6 +587,34 @@ export function RecipeWorkspace({
                   >
                     {showAdvancedEntry ? '상세 설정 닫기' : '상세 설정 열기'}
                   </button>
+                  <button
+                    type="button"
+                    onClick={handleUseRecentSettings}
+                    className="text-xs text-[#2D4A3E] underline underline-offset-4 cursor-pointer"
+                  >
+                    최근 세팅 불러오기
+                  </button>
+                  <div className="flex items-center gap-1.5">
+                    <Bookmark size={13} className="text-[#71717A]" />
+                    <select
+                      value={selectedRecipePresetId}
+                      onChange={(event) => handleApplyRecipePreset(event.target.value)}
+                      className="max-w-[150px] rounded-md border border-[#E6E6E3] bg-white px-2 py-1 text-xs text-[#52525B] outline-none"
+                      aria-label="저장된 레시피 프리셋"
+                    >
+                      <option value="">프리셋 적용</option>
+                      {recipePresets.map((preset) => (
+                        <option key={preset.id} value={preset.id}>{preset.name}</option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      onClick={handleSaveRecipePreset}
+                      className="text-xs text-[#2D4A3E] underline underline-offset-4 cursor-pointer whitespace-nowrap"
+                    >
+                      저장
+                    </button>
+                  </div>
                 </div>
                 <div className="flex items-center gap-1 p-1 bg-[#F4F4F2] rounded-lg">
                   {(['tds', 'ratio'] as ExtractionMode[]).map((mode) => (
@@ -1500,6 +1654,13 @@ export function RecipeWorkspace({
                     <span>연결 레시피 {bean.recipeCount}개</span>
                     <span>공개 {bean.publicCount}개</span>
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => handleStartFromBean(bean.recipeId)}
+                    className="w-full rounded-lg bg-[#2D4A3E] px-3 py-2.5 text-sm font-medium text-white hover:bg-[#223A31] transition-colors cursor-pointer"
+                  >
+                    이 원두로 기록 시작
+                  </button>
                 </article>
               ))}
             </div>

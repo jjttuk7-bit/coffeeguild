@@ -8,6 +8,7 @@ import {
   QuestionAnswer,
   QuestionPost,
   Recipe,
+  RecipePreset,
   RecipeSubTab,
   ReplicationLog,
   WikiArticle,
@@ -37,6 +38,7 @@ const STORAGE_KEYS = {
   questions: 'coffee_guild_questions_v1',
   wiki: 'coffee_guild_wiki_v1',
   cost: 'coffee_guild_cost_v1',
+  recipePresets: 'coffee_guild_recipe_presets_v1',
 };
 
 function loadJson<T>(key: string, fallback: T): T {
@@ -118,6 +120,9 @@ export default function App() {
   const [costPresets, setCostPresets] = useState<CostPreset[]>(() =>
     loadJson(STORAGE_KEYS.cost, INITIAL_COST_PRESETS)
   );
+  const [recipePresets, setRecipePresets] = useState<RecipePreset[]>(() =>
+    loadJson(STORAGE_KEYS.recipePresets, [])
+  );
 
   const [draftRecipe, setDraftRecipe] = useState<Recipe>(() => createFreshDraft(profile));
   const [selectedRecipeId, setSelectedRecipeId] = useState<string | null>(null);
@@ -156,6 +161,9 @@ export default function App() {
   useEffect(() => {
     window.localStorage.setItem(STORAGE_KEYS.cost, JSON.stringify(costPresets));
   }, [costPresets]);
+  useEffect(() => {
+    window.localStorage.setItem(STORAGE_KEYS.recipePresets, JSON.stringify(recipePresets));
+  }, [recipePresets]);
 
   // Decode shared recipe hash on initial load
   useEffect(() => {
@@ -535,6 +543,9 @@ export default function App() {
             costPresets={costPresets}
             onSaveCostPreset={handleSaveCostPreset}
             onDeleteCostPreset={handleDeleteCostPreset}
+            recipePresets={recipePresets}
+            onSaveRecipePreset={(preset) => setRecipePresets((prev) => [preset, ...prev])}
+            onDeleteRecipePreset={(id) => setRecipePresets((prev) => prev.filter((preset) => preset.id !== id))}
             onResetDraft={() => {
               setDraftRecipe(createFreshDraft(profile));
               notify('작성 중인 노트를 초기화했습니다.', 'info');
