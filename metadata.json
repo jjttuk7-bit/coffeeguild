@@ -1,0 +1,6 @@
+{
+  "name": "커피길드",
+  "description": "도구에서 시작해 지식으로 쌓이는 커피인 전용 추출 레시피 노트, 커핑룸, 원가 계산기 및 커뮤니티 플랫폼",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
