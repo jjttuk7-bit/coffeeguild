@@ -38,6 +38,7 @@ import {
 } from '../lib/coffeeMath';
 import { ExtractionChart } from './ExtractionChart';
 import { CostCalculator } from './CostCalculator';
+import { RoastingLogView } from './RoastingLogView';
 import { GUILD_IMAGES } from '../data/seedData';
 
 const BREW_METHODS: BrewMethod[] = [
@@ -372,6 +373,7 @@ export function RecipeWorkspace({
             { id: 'tool' as const, label: '레시피 노트' },
             { id: 'explore' as const, label: `길드 레시피 (${recipes.filter((r) => r.isPublic).length})` },
             { id: 'beans' as const, label: `원두 카드 (${beanCards.length})` },
+            { id: 'roasting' as const, label: '로스팅 로그' },
             { id: 'cost' as const, label: '원가 계산기' },
           ].map((tab) => (
             <button
@@ -1456,6 +1458,8 @@ export function RecipeWorkspace({
           )}
         </div>
       )}
+
+      {subTab === 'roasting' && <RoastingLogView />}
 
       {/* TAB 3: COST CALCULATOR */}
       {subTab === 'cost' && (
