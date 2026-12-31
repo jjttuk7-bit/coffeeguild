@@ -24,7 +24,9 @@ import {
   GuildRank,
   Recipe,
   RecipePreset,
+  CuppingSession,
   RecipeSubTab,
+  RoastLog,
   ReplicationLog,
   RoastLevel,
 } from '../types/guild';
@@ -65,6 +67,7 @@ interface RecipeWorkspaceProps {
   subTab: RecipeSubTab;
   onSubTabChange: (tab: RecipeSubTab) => void;
   recipes: Recipe[];
+  cuppingSessions: CuppingSession[];
   profile: GuildProfile;
   currentRank: GuildRank;
   draftRecipe: Recipe;
@@ -76,6 +79,10 @@ interface RecipeWorkspaceProps {
   selectedRecipeId: string | null;
   onSelectRecipeId: (id: string | null) => void;
   costPresets: CostPreset[];
+  selectedCostPresetId: string | null;
+  roastingLogs: RoastLog[];
+  selectedRoastLogId: string | null;
+  onRoastingLogsChange: (logs: RoastLog[]) => void;
   onSaveCostPreset: (preset: CostPreset) => void;
   onDeleteCostPreset: (id: string) => void;
   recipePresets: RecipePreset[];
@@ -89,6 +96,7 @@ export function RecipeWorkspace({
   subTab,
   onSubTabChange,
   recipes,
+  cuppingSessions,
   profile,
   currentRank,
   draftRecipe,
@@ -100,6 +108,10 @@ export function RecipeWorkspace({
   selectedRecipeId,
   onSelectRecipeId,
   costPresets,
+  selectedCostPresetId,
+  roastingLogs,
+  selectedRoastLogId,
+  onRoastingLogsChange,
   onSaveCostPreset,
   onDeleteCostPreset,
   recipePresets,
@@ -259,9 +271,14 @@ export function RecipeWorkspace({
         flavorNotes: Array.from(new Set(beanRecipes.flatMap((recipe) => recipe.flavorNotes))),
         recipeCount: beanRecipes.length,
         publicCount: beanRecipes.filter((recipe) => recipe.isPublic).length,
+        cuppingCount: cuppingSessions.filter((session) => {
+          const sessionName = `${session.revealedName} ${session.title}`.toLowerCase();
+          return sessionName.includes(beanName.toLowerCase()) || beanName.toLowerCase().includes(session.revealedName.toLowerCase());
+        }).length,
+        roastingCount: roastingLogs.filter((log) => log.beanName.toLowerCase() === beanName.toLowerCase()).length,
       };
     });
-  }, [recipes]);
+  }, [recipes, cuppingSessions, roastingLogs]);
 
   const handleCopyShareLink = async (recipe: Recipe) => {
     const url = encodeRecipeShareUrl(recipe);
@@ -1652,7 +1669,7 @@ export function RecipeWorkspace({
                   </div>
                   <div className="flex items-center justify-between border-t border-[#ECECE9] pt-3 text-xs text-[#71717A]">
                     <span>연결 레시피 {bean.recipeCount}개</span>
-                    <span>공개 {bean.publicCount}개</span>
+                    <span>공개 {bean.publicCount}개 · 커핑 {bean.cuppingCount}회 · 로스팅 {bean.roastingCount}회</span>
                   </div>
                   <button
                     type="button"
@@ -1668,7 +1685,7 @@ export function RecipeWorkspace({
         </div>
       )}
 
-      {subTab === 'roasting' && <RoastingLogView />}
+      {subTab === 'roasting' && <RoastingLogView logs={roastingLogs} onLogsChange={onRoastingLogsChange} initialLogId={selectedRoastLogId} />}
 
       {/* TAB 3: COST CALCULATOR */}
       {subTab === 'cost' && (
@@ -1677,6 +1694,7 @@ export function RecipeWorkspace({
           onSavePreset={onSaveCostPreset}
           onDeletePreset={onDeleteCostPreset}
           onNotify={onNotify}
+          initialPresetId={selectedCostPresetId}
         />
       )}
     </div>

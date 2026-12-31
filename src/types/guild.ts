@@ -1,6 +1,6 @@
 export type GuildRank = '견습' | '직인' | '마스터';
 
-export type NavSection = 'dashboard' | 'recipes' | 'cupping' | 'questions' | 'wiki';
+export type NavSection = 'dashboard' | 'recipes' | 'cupping' | 'questions' | 'wiki' | 'shop';
 
 export type RecipeSubTab = 'tool' | 'explore' | 'beans' | 'roasting' | 'cost';
 
@@ -63,6 +63,7 @@ export interface Recipe {
   memo: string;
   rating?: number;
   isPublic: boolean;
+  isStandard?: boolean;
   isMine: boolean;
   verified: boolean;
   authorName: string;
@@ -95,6 +96,18 @@ export interface RecipePreset {
   tds?: number;
   steps: ExtractionStep[];
   flavorNotes: string[];
+}
+
+export interface RoastLog {
+  id: string;
+  beanName: string;
+  batchDate: string;
+  chargeWeightG: number;
+  dropWeightG: number;
+  firstCrackSec: number;
+  roastTimeSec: number;
+  dropTempC: number;
+  note: string;
 }
 
 export interface CuppingScoreSet {

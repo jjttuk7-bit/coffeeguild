@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Eye, EyeOff, Plus, X } from 'lucide-react';
 import {
   CuppingEntry,
@@ -20,6 +20,7 @@ interface CuppingRoomViewProps {
   onToggleReveal: (sessionId: string) => void;
   onCreateSession: (session: CuppingSession) => void;
   onNotify: (msg: string, tone?: 'success' | 'info') => void;
+  initialSessionId?: string | null;
 }
 
 const SLIDER_ATTRIBUTES: { key: keyof CuppingScoreSet; label: string; hint: string }[] = [
@@ -59,8 +60,9 @@ export function CuppingRoomView({
   onToggleReveal,
   onCreateSession,
   onNotify,
+  initialSessionId,
 }: CuppingRoomViewProps) {
-  const [activeId, setActiveId] = useState(sessions[0]?.id || '');
+  const [activeId, setActiveId] = useState(initialSessionId || sessions[0]?.id || '');
   const [scores, setScores] = useState<CuppingScoreSet>(DEFAULT_SCORES);
   const [flavorInput, setFlavorInput] = useState('');
   const [note, setNote] = useState('');
@@ -75,6 +77,10 @@ export function CuppingRoomView({
   const [newProcess, setNewProcess] = useState('워시드');
   const [newRoast, setNewRoast] = useState<RoastLevel>('라이트');
   const [newBlind, setNewBlind] = useState(true);
+
+  useEffect(() => {
+    if (initialSessionId && sessions.some((item) => item.id === initialSessionId)) setActiveId(initialSessionId);
+  }, [initialSessionId, sessions]);
 
   const session = useMemo(
     () => sessions.find((s) => s.id === activeId) || sessions[0] || null,

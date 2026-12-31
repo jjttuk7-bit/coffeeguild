@@ -1,17 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { makeId } from '../lib/coffeeMath';
-
-interface RoastLog {
-  id: string;
-  beanName: string;
-  batchDate: string;
-  chargeWeightG: number;
-  dropWeightG: number;
-  firstCrackSec: number;
-  roastTimeSec: number;
-  dropTempC: number;
-  note: string;
-}
+import { RoastLog } from '../types/guild';
 
 const initialLogs: RoastLog[] = [
   {
@@ -21,9 +10,26 @@ const initialLogs: RoastLog[] = [
 ];
 
 const formatTime = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+const ROAST_LOG_STORAGE_KEY = 'coffee_guild_roasting_logs_v1';
 
-export function RoastingLogView() {
-  const [logs, setLogs] = useState<RoastLog[]>(initialLogs);
+const loadRoastLogs = (): RoastLog[] => {
+  try {
+    const raw = window.localStorage.getItem(ROAST_LOG_STORAGE_KEY);
+    return raw ? JSON.parse(raw) as RoastLog[] : initialLogs;
+  } catch {
+    return initialLogs;
+  }
+};
+
+interface RoastingLogViewProps {
+  logs?: RoastLog[];
+  onLogsChange?: (logs: RoastLog[]) => void;
+  initialLogId?: string | null;
+}
+
+export function RoastingLogView({ logs: externalLogs, onLogsChange, initialLogId }: RoastingLogViewProps) {
+  const [localLogs, setLocalLogs] = useState<RoastLog[]>(externalLogs ?? loadRoastLogs);
+  const logs = externalLogs ?? localLogs;
   const [beanName, setBeanName] = useState('');
   const [batchDate, setBatchDate] = useState(new Date().toISOString().slice(0, 10));
   const [chargeWeightG, setChargeWeightG] = useState(1000);
@@ -32,6 +38,26 @@ export function RoastingLogView() {
   const [roastTimeSec, setRoastTimeSec] = useState(600);
   const [dropTempC, setDropTempC] = useState(202);
   const [note, setNote] = useState('');
+  useEffect(() => {
+    if (!externalLogs) window.localStorage.setItem(ROAST_LOG_STORAGE_KEY, JSON.stringify(localLogs));
+  }, [externalLogs, localLogs]);
+  useEffect(() => {
+    const selected = logs.find((log) => log.id === initialLogId);
+    if (!selected) return;
+    setBeanName(selected.beanName);
+    setBatchDate(selected.batchDate);
+    setChargeWeightG(selected.chargeWeightG);
+    setDropWeightG(selected.dropWeightG);
+    setFirstCrackSec(selected.firstCrackSec);
+    setRoastTimeSec(selected.roastTimeSec);
+    setDropTempC(selected.dropTempC);
+    setNote(selected.note);
+  }, [initialLogId]);
+
+  const updateLogs = (next: RoastLog[]) => {
+    if (onLogsChange) onLogsChange(next);
+    else setLocalLogs(next);
+  };
   const lossPct = chargeWeightG > 0 ? ((chargeWeightG - dropWeightG) / chargeWeightG) * 100 : 0;
 
   const averageLoss = useMemo(() => {
@@ -42,7 +68,7 @@ export function RoastingLogView() {
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
     if (!beanName.trim() || chargeWeightG <= 0 || dropWeightG <= 0) return;
-    setLogs((current) => [{ id: makeId('roast'), beanName: beanName.trim(), batchDate, chargeWeightG, dropWeightG, firstCrackSec, roastTimeSec, dropTempC, note: note.trim() }, ...current]);
+    updateLogs([{ id: makeId('roast'), beanName: beanName.trim(), batchDate, chargeWeightG, dropWeightG, firstCrackSec, roastTimeSec, dropTempC, note: note.trim() }, ...logs]);
     setBeanName('');
     setNote('');
   };

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Trash2, Save, RotateCcw } from 'lucide-react';
 import { CostPreset } from '../types/guild';
 import { computeCostMetrics, formatKRW, makeId } from '../lib/coffeeMath';
@@ -9,6 +9,7 @@ interface CostCalculatorProps {
   onSavePreset: (preset: CostPreset) => void;
   onDeletePreset: (id: string) => void;
   onNotify: (msg: string) => void;
+  initialPresetId?: string | null;
 }
 
 const DEFAULT_DRAFT: Omit<CostPreset, 'id' | 'updatedAt'> = {
@@ -29,6 +30,7 @@ export function CostCalculator({
   onSavePreset,
   onDeletePreset,
   onNotify,
+  initialPresetId,
 }: CostCalculatorProps) {
   const [draft, setDraft] = useState<Omit<CostPreset, 'id' | 'updatedAt'>>(DEFAULT_DRAFT);
   const metrics = computeCostMetrics(draft);
@@ -48,6 +50,11 @@ export function CostCalculator({
     });
     onNotify(`'${preset.name}' 원가 설정을 불러왔습니다.`);
   };
+
+  useEffect(() => {
+    const preset = presets.find((item) => item.id === initialPresetId);
+    if (preset) handleLoad(preset);
+  }, [initialPresetId]);
 
   const handleSave = () => {
     const trimmed = draft.name.trim() || '이름 없는 메뉴';

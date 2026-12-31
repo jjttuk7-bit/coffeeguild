@@ -10,6 +10,7 @@ import {
   Recipe,
   RecipePreset,
   RecipeSubTab,
+  RoastLog,
   ReplicationLog,
   WikiArticle,
   WikiEditProposal,
@@ -30,6 +31,7 @@ import { KnowledgeWikiView } from './components/KnowledgeWikiView';
 import { GuildProfileDrawer } from './components/GuildProfileDrawer';
 import { Toast } from './components/Toast';
 import { DashboardView } from './components/DashboardView';
+import { ShopWorkspaceView } from './components/ShopWorkspaceView';
 
 const STORAGE_KEYS = {
   profile: 'coffee_guild_profile_v1',
@@ -39,6 +41,7 @@ const STORAGE_KEYS = {
   wiki: 'coffee_guild_wiki_v1',
   cost: 'coffee_guild_cost_v1',
   recipePresets: 'coffee_guild_recipe_presets_v1',
+  roastingLogs: 'coffee_guild_roasting_logs_v1',
 };
 
 function loadJson<T>(key: string, fallback: T): T {
@@ -96,6 +99,7 @@ const NAV_ITEMS: { id: NavSection; label: string }[] = [
   { id: 'cupping', label: '커핑룸' },
   { id: 'questions', label: '질문' },
   { id: 'wiki', label: '지식창고' },
+  { id: 'shop', label: '매장 운영' },
 ];
 
 export default function App() {
@@ -123,12 +127,18 @@ export default function App() {
   const [recipePresets, setRecipePresets] = useState<RecipePreset[]>(() =>
     loadJson(STORAGE_KEYS.recipePresets, [])
   );
+  const [roastingLogs, setRoastingLogs] = useState<RoastLog[]>(() =>
+    loadJson(STORAGE_KEYS.roastingLogs, [])
+  );
 
   const [draftRecipe, setDraftRecipe] = useState<Recipe>(() => createFreshDraft(profile));
   const [selectedRecipeId, setSelectedRecipeId] = useState<string | null>(null);
+  const [selectedCostPresetId, setSelectedCostPresetId] = useState<string | null>(null);
+  const [selectedRoastLogId, setSelectedRoastLogId] = useState<string | null>(null);
   const [selectedQuestionId, setSelectedQuestionId] = useState<string | null>(
     INITIAL_QUESTIONS[0]?.id ?? null
   );
+  const [selectedCuppingSessionId, setSelectedCuppingSessionId] = useState<string | null>(null);
   const [profileDrawerOpen, setProfileDrawerOpen] = useState(false);
 
   const [toast, setToast] = useState<{ message: string; tone: 'success' | 'info' } | null>(null);
@@ -164,6 +174,9 @@ export default function App() {
   useEffect(() => {
     window.localStorage.setItem(STORAGE_KEYS.recipePresets, JSON.stringify(recipePresets));
   }, [recipePresets]);
+  useEffect(() => {
+    window.localStorage.setItem(STORAGE_KEYS.roastingLogs, JSON.stringify(roastingLogs));
+  }, [roastingLogs]);
 
   // Decode shared recipe hash on initial load
   useEffect(() => {
@@ -223,6 +236,10 @@ export default function App() {
           : r
       )
     );
+  };
+
+  const handleToggleStandard = (id: string) => {
+    setRecipes((prev) => prev.map((recipe) => recipe.id === id ? { ...recipe, isStandard: !recipe.isStandard } : recipe));
   };
 
   const handleDeleteRecipe = (id: string) => {
@@ -370,6 +387,8 @@ export default function App() {
       questions,
       wikiArticles,
       costPresets,
+      recipePresets,
+      roastingLogs,
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -390,6 +409,8 @@ export default function App() {
       if (Array.isArray(parsed.questions)) setQuestions(parsed.questions);
       if (Array.isArray(parsed.wikiArticles)) setWikiArticles(parsed.wikiArticles);
       if (Array.isArray(parsed.costPresets)) setCostPresets(parsed.costPresets);
+      if (Array.isArray(parsed.recipePresets)) setRecipePresets(parsed.recipePresets);
+      if (Array.isArray(parsed.roastingLogs)) setRoastingLogs(parsed.roastingLogs);
       notify('백업 데이터를 불러왔습니다.');
     } catch {
       notify('올바른 JSON 백업 파일이 아닙니다.', 'info');
@@ -403,6 +424,8 @@ export default function App() {
     setQuestions(INITIAL_QUESTIONS);
     setWikiArticles(INITIAL_WIKI_ARTICLES);
     setCostPresets(INITIAL_COST_PRESETS);
+    setRecipePresets([]);
+    setRoastingLogs([]);
     setDraftRecipe(createFreshDraft(INITIAL_PROFILE));
     setSelectedRecipeId(null);
     setSelectedQuestionId(INITIAL_QUESTIONS[0]?.id ?? null);
@@ -518,9 +541,36 @@ export default function App() {
             recipes={recipes}
             sessions={cuppingSessions}
             questions={questions}
-            onOpen={(target) => {
+            costPresets={costPresets}
+            roastingLogs={roastingLogs}
+            onOpen={(target, nextRecipeSubTab, itemId) => {
               setNav(target === 'recipe' ? 'recipes' : target);
-              if (target === 'recipe') setRecipeSubTab('tool');
+              if (target === 'recipe') {
+                setRecipeSubTab(nextRecipeSubTab ?? 'tool');
+                if (nextRecipeSubTab === 'cost') {
+                  if (itemId) setSelectedCostPresetId(itemId);
+                } else if (nextRecipeSubTab === 'roasting') {
+                  if (itemId) setSelectedRoastLogId(itemId);
+                } else if (itemId) setSelectedRecipeId(itemId);
+              } else if (target === 'questions' && itemId) {
+                setSelectedQuestionId(itemId);
+              } else if (target === 'cupping' && itemId) {
+                setSelectedCuppingSessionId(itemId);
+              }
+            }}
+          />
+        )}
+
+        {nav === 'shop' && (
+          <ShopWorkspaceView
+            profile={profile}
+            recipes={recipes}
+            costPresets={costPresets}
+            onToggleStandard={handleToggleStandard}
+            onOpenRecipe={(id) => {
+              setNav('recipes');
+              setRecipeSubTab('explore');
+              setSelectedRecipeId(id);
             }}
           />
         )}
@@ -530,6 +580,7 @@ export default function App() {
             subTab={recipeSubTab}
             onSubTabChange={setRecipeSubTab}
             recipes={recipes}
+            cuppingSessions={cuppingSessions}
             profile={profile}
             currentRank={rankInfo.rank}
             draftRecipe={draftRecipe}
@@ -541,6 +592,10 @@ export default function App() {
             selectedRecipeId={selectedRecipeId}
             onSelectRecipeId={setSelectedRecipeId}
             costPresets={costPresets}
+            selectedCostPresetId={selectedCostPresetId}
+            selectedRoastLogId={selectedRoastLogId}
+            roastingLogs={roastingLogs}
+            onRoastingLogsChange={setRoastingLogs}
             onSaveCostPreset={handleSaveCostPreset}
             onDeleteCostPreset={handleDeleteCostPreset}
             recipePresets={recipePresets}
@@ -563,6 +618,7 @@ export default function App() {
             onToggleReveal={handleToggleReveal}
             onCreateSession={handleCreateSession}
             onNotify={notify}
+            initialSessionId={selectedCuppingSessionId}
           />
         )}
 
