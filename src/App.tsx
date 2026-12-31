@@ -28,6 +28,7 @@ import { QuestionsView } from './components/QuestionsView';
 import { KnowledgeWikiView } from './components/KnowledgeWikiView';
 import { GuildProfileDrawer } from './components/GuildProfileDrawer';
 import { Toast } from './components/Toast';
+import { DashboardView } from './components/DashboardView';
 
 const STORAGE_KEYS = {
   profile: 'coffee_guild_profile_v1',
@@ -88,6 +89,7 @@ function createFreshDraft(profile: GuildProfile): Recipe {
 }
 
 const NAV_ITEMS: { id: NavSection; label: string }[] = [
+  { id: 'dashboard', label: '대시보드' },
   { id: 'recipes', label: '레시피' },
   { id: 'cupping', label: '커핑룸' },
   { id: 'questions', label: '질문' },
@@ -95,7 +97,7 @@ const NAV_ITEMS: { id: NavSection; label: string }[] = [
 ];
 
 export default function App() {
-  const [nav, setNav] = useState<NavSection>('recipes');
+  const [nav, setNav] = useState<NavSection>('dashboard');
   const [recipeSubTab, setRecipeSubTab] = useState<RecipeSubTab>('tool');
 
   const [profile, setProfile] = useState<GuildProfile>(() =>
@@ -455,7 +457,7 @@ export default function App() {
               }}
               className="px-4 py-2 text-xs sm:text-sm font-medium text-white bg-[#2D4A3E] rounded-lg hover:bg-[#233B31] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              레시피 기록
+              + 기록하기
             </button>
           </div>
         </div>
@@ -500,6 +502,20 @@ export default function App() {
             {profile.nickname} ({rankInfo.rank}) · 공개 기록 {rankInfo.publicRecordsCount}/10
           </button>
         </div>
+
+        {nav === 'dashboard' && (
+          <DashboardView
+            profile={profile}
+            rank={rankInfo.rank}
+            recipes={recipes}
+            sessions={cuppingSessions}
+            questions={questions}
+            onOpen={(target) => {
+              setNav(target === 'recipe' ? 'recipes' : target);
+              if (target === 'recipe') setRecipeSubTab('tool');
+            }}
+          />
+        )}
 
         {nav === 'recipes' && (
           <RecipeWorkspace
