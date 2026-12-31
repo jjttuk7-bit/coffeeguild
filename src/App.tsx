@@ -28,6 +28,7 @@ import { QuestionsView } from './components/QuestionsView';
 import { KnowledgeWikiView } from './components/KnowledgeWikiView';
 import { GuildProfileDrawer } from './components/GuildProfileDrawer';
 import { Toast } from './components/Toast';
+import coffeeGuildLogo from './assets/images/coffee-guild-logo.png';
 
 const STORAGE_KEYS = {
   profile: 'coffee_guild_profile_v1',
@@ -414,7 +415,11 @@ export default function App() {
             }}
             className="font-serif text-lg font-bold tracking-tight text-[#18181B] whitespace-nowrap shrink-0 cursor-pointer"
           >
-            커피길드
+            <img
+              src={coffeeGuildLogo}
+              alt="Coffee Guild"
+              className="h-10 w-[164px] object-contain object-left"
+            />
           </button>
 
           {/* Zone 2: 4 Core Navigation Links */}
