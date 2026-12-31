@@ -204,6 +204,23 @@ export function RecipeWorkspace({
     };
   }, [selectedRecipe]);
 
+  const selectedYield = selectedRecipe
+    ? calculateExtractionYield(selectedRecipe.tds, selectedRecipe.beverageWeightG, selectedRecipe.doseG)
+    : null;
+  const selectedRating = selectedRecipe?.rating ?? null;
+  const resultInterpretation = selectedRating && selectedRating >= 4
+    ? '만족도가 높은 기록입니다. 다음 추출의 기준 레시피로 저장해 보세요.'
+    : selectedYield !== null && selectedYield < 18
+      ? '추출 수율이 낮은 편입니다. 분쇄도나 추출 시간을 한 번에 하나만 조정해 보세요.'
+      : selectedYield !== null && selectedYield > 23
+        ? '추출 수율이 높은 편입니다. 쓴맛이나 무거운 바디가 있었다면 추출을 조금 줄여 보세요.'
+        : '현재 기록을 기준으로 변수 하나씩 바꿔보면 나만의 기준을 만들 수 있습니다.';
+  const nextAction = selectedRating && selectedRating >= 4
+    ? '이 설정을 기준 레시피로 저장하기'
+    : selectedRecipe?.replications.length
+      ? '재현 결과를 한 번 더 남겨 평균과 비교하기'
+      : '이 레시피를 따라 해보고 결과 남기기';
+
   // Sync replication defaults when opening a recipe detail
   useEffect(() => {
     if (selectedRecipe) {
@@ -1457,6 +1474,13 @@ export function RecipeWorkspace({
                     </>
                   )}
                 </div>
+
+                <section className="rounded-2xl bg-[#241B17] p-4 text-white sm:p-5" aria-label="추출 결과 요약">
+                  <div className="flex items-start justify-between gap-4"><div><p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#D7A06E]">Brew result</p><h3 className="mt-1 font-serif text-xl font-semibold">이 기록은 어떤가요?</h3></div><span className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] text-white/70">저장된 기준</span></div>
+                  <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4"><div className="rounded-xl bg-white/8 p-3"><p className="text-[11px] text-white/50">추출 수율</p><p className="mt-1 font-mono text-lg text-[#D7A06E]">{selectedYield !== null ? `${selectedYield.toFixed(2)}%` : `${calculateBrewRatio(selectedRecipe.doseG, selectedRecipe.waterG).toFixed(1)} 비율`}</p></div><div className="rounded-xl bg-white/8 p-3"><p className="text-[11px] text-white/50">만족도</p><p className="mt-1 font-mono text-lg text-[#D7A06E]">{selectedRating ? `${selectedRating}/5` : '미입력'}</p></div><div className="rounded-xl bg-white/8 p-3"><p className="text-[11px] text-white/50">추출 시간</p><p className="mt-1 font-mono text-lg text-[#D7A06E]">{formatTimeMMSS(selectedRecipe.totalTimeSec)}</p></div><div className="rounded-xl bg-white/8 p-3"><p className="text-[11px] text-white/50">TDS</p><p className="mt-1 font-mono text-lg text-[#D7A06E]">{selectedRecipe.tds ? `${selectedRecipe.tds}%` : '미입력'}</p></div></div>
+                  <p className="mt-4 text-sm leading-relaxed text-white/70">{resultInterpretation}</p>
+                  <button type="button" onClick={() => onNotify('아래의 따라 해봤어요 영역에서 다음 결과를 남겨 주세요.')} className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[#D7A06E] hover:text-[#E5B887]">{nextAction} <ArrowRight className="h-4 w-4" /></button>
+                </section>
 
                 {/* Specs */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-[#F4F4F2] rounded-lg p-3.5 text-xs">
