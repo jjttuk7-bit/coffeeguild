@@ -1,52 +1,25 @@
-import { ArrowRight, BookOpen, Coffee, FlaskConical, MessageCircle, Plus } from 'lucide-react';
-import { GuildProfile, GuildRank, QuestionPost, Recipe, CuppingSession } from '../types/guild';
+import { ArrowRight, BookOpen, Calculator, Coffee, Flame, FlaskConical, MessageCircle, Plus, Sparkles } from 'lucide-react';
+import { CuppingSession, GuildProfile, GuildRank, QuestionPost, Recipe } from '../types/guild';
 
-interface DashboardViewProps {
-  profile: GuildProfile;
-  rank: GuildRank;
-  recipes: Recipe[];
-  sessions: CuppingSession[];
-  questions: QuestionPost[];
-  onOpen: (target: 'recipe' | 'cupping' | 'questions' | 'wiki') => void;
-}
+interface DashboardViewProps { profile: GuildProfile; rank: GuildRank; recipes: Recipe[]; sessions: CuppingSession[]; questions: QuestionPost[]; onOpen: (target: 'recipe' | 'cupping' | 'questions' | 'wiki') => void; }
+
+const tools = [
+  { title: '추출 레시피', body: '원두와 수치를 기록하고 다시 따라 해보세요.', icon: Coffee, target: 'recipe' as const, label: '레시피 기록' },
+  { title: '커핑룸', body: '같은 원두를 평가하고 팀의 차이를 비교합니다.', icon: FlaskConical, target: 'cupping' as const, label: '커핑 시작' },
+  { title: '질문하기', body: '신맛·채널링·로스팅 문제의 답을 찾습니다.', icon: MessageCircle, target: 'questions' as const, label: '질문 남기기' },
+  { title: '원가 계산기', body: '잔당 원가와 마진을 빠르게 계산합니다.', icon: Calculator, target: 'recipe' as const, label: '계산기 열기' },
+  { title: '로스팅 로그', body: '투입량과 크랙, 감량률을 한곳에 남깁니다.', icon: Flame, target: 'recipe' as const, label: '로그 시작' },
+];
 
 export function DashboardView({ profile, rank, recipes, sessions, questions, onOpen }: DashboardViewProps) {
   const openQuestions = questions.filter((question) => !question.answers.some((answer) => answer.isAccepted)).length;
-  const publicRecipes = recipes.filter((recipe) => recipe.isPublic).length;
+  const mine = recipes.filter((recipe) => recipe.isMine);
+  const recentRecipes = [...mine].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 3);
 
-  return (
-    <div className="space-y-8">
-      <section className="rounded-2xl bg-[#2D4A3E] text-white p-6 sm:p-8">
-        <p className="text-xs text-white/65 mb-2">오늘의 커피길드</p>
-        <h1 className="font-serif text-2xl sm:text-3xl font-semibold tracking-tight">{profile.nickname}님의 작업을 시작하세요</h1>
-        <p className="text-sm text-white/75 mt-2 max-w-xl">도구로 기록하고, 필요한 기록만 나누고, 함께 검증한 결과를 지식으로 남깁니다.</p>
-        <div className="flex flex-wrap gap-2 mt-6">
-          <button type="button" onClick={() => onOpen('recipe')} className="inline-flex items-center gap-2 px-4 py-2.5 bg-white text-[#2D4A3E] rounded-lg text-sm font-medium cursor-pointer"><Plus className="w-4 h-4" />레시피 기록</button>
-          <button type="button" onClick={() => onOpen('cupping')} className="inline-flex items-center gap-2 px-4 py-2.5 bg-white/10 text-white border border-white/25 rounded-lg text-sm font-medium cursor-pointer"><FlaskConical className="w-4 h-4" />커핑 시작</button>
-        </div>
-      </section>
-
-      <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        {[
-          ['공개 레시피', publicRecipes, '기록이 지식이 됩니다'],
-          ['내 레시피', recipes.filter((recipe) => recipe.isMine).length, '혼자 쓰는 작업 노트'],
-          ['커핑 세션', sessions.length, '비교하고 검증하기'],
-          ['답변 대기', openQuestions, '함께 해결할 문제'],
-        ].map(([label, value, hint]) => <div key={String(label)} className="bg-white border border-[#E6E6E3] rounded-xl p-4"><p className="text-xs text-[#71717A]">{label}</p><p className="font-mono text-2xl font-semibold text-[#18181B] mt-1">{value}</p><p className="text-[11px] text-[#71717A] mt-1">{hint}</p></div>)}
-      </section>
-
-      <section>
-        <div className="flex items-end justify-between mb-3"><div><p className="text-xs text-[#71717A]">빠른 시작</p><h2 className="font-serif text-xl font-semibold text-[#18181B] mt-1">무엇을 기록할까요?</h2></div><span className="text-xs text-[#71717A]">현재 등급 · {rank}</span></div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {[
-            { target: 'recipe' as const, icon: Coffee, title: '추출 레시피', body: '원두·장비·수치와 추출 단계를 기록합니다.' },
-            { target: 'cupping' as const, icon: FlaskConical, title: '커핑룸', body: '같은 원두를 평가하고 팀의 차이를 비교합니다.' },
-            { target: 'questions' as const, icon: MessageCircle, title: '질문하기', body: '신맛·채널링·로스팅 문제의 해법을 찾습니다.' },
-          ].map(({ target, icon: Icon, title, body }) => <button key={target} type="button" onClick={() => onOpen(target)} className="text-left bg-white border border-[#E6E6E3] rounded-xl p-5 hover:border-[#2D4A3E] transition-colors cursor-pointer group"><Icon className="w-5 h-5 text-[#2D4A3E]" /><h3 className="font-medium text-[#18181B] mt-4">{title}</h3><p className="text-sm text-[#52525B] mt-1 leading-relaxed">{body}</p><span className="inline-flex items-center gap-1 text-xs text-[#2D4A3E] mt-4">열기 <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" /></span></button>)}
-        </div>
-      </section>
-
-      <section className="bg-white border border-[#E6E6E3] rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"><div><div className="flex items-center gap-2"><BookOpen className="w-4 h-4 text-[#2D4A3E]" /><h2 className="font-medium text-[#18181B]">지식창고 둘러보기</h2></div><p className="text-sm text-[#52525B] mt-1">검증된 레시피와 채택 답변을 작업에 다시 활용하세요.</p></div><button type="button" onClick={() => onOpen('wiki')} className="inline-flex items-center gap-1.5 text-sm font-medium text-[#2D4A3E] cursor-pointer">문서 보기 <ArrowRight className="w-4 h-4" /></button></section>
-    </div>
-  );
+  return <div className="space-y-8">
+    <section className="relative overflow-hidden rounded-2xl bg-[#2D4A3E] px-6 py-7 text-white sm:px-8 sm:py-9"><div className="absolute -right-12 -top-16 h-48 w-48 rounded-full border-[24px] border-white/10" /><div className="relative max-w-2xl"><p className="mb-2 text-xs uppercase tracking-[0.18em] text-white/60">Coffee Guild Workbench</p><h1 className="font-serif text-3xl font-semibold tracking-tight sm:text-4xl">{profile.nickname}님의 커피 작업대</h1><p className="mt-3 max-w-xl text-sm leading-relaxed text-white/75">오늘 필요한 도구를 고르고 기록을 남겨보세요. 기록은 나만의 노트가 되고, 원하면 길드의 지식이 됩니다.</p><div className="mt-6 flex flex-wrap items-center gap-3"><button type="button" onClick={() => onOpen('recipe')} className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-medium text-[#2D4A3E]"><Plus className="h-4 w-4" />새 레시피 기록</button><span className="text-xs text-white/60">현재 등급 · {rank}</span></div></div></section>
+    <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">{[['내 레시피', mine.length, '개인 작업 노트'], ['공개 레시피', recipes.filter((recipe) => recipe.isPublic).length, '길드에 공유됨'], ['커핑 세션', sessions.length, '비교하고 검증하기'], ['답변 대기', openQuestions, '함께 해결할 문제']].map(([label, value, hint]) => <div key={String(label)} className="rounded-xl border border-[#E6E6E3] bg-white p-4"><p className="text-xs text-[#71717A]">{label}</p><p className="mt-1 font-mono text-2xl font-semibold text-[#18181B]">{value}</p><p className="mt-1 text-[11px] text-[#71717A]">{hint}</p></div>)}</section>
+    <section><div className="mb-4 flex items-end justify-between"><div><p className="text-xs text-[#71717A]">커피 도구</p><h2 className="mt-1 font-serif text-2xl font-semibold text-[#18181B]">지금 필요한 작업을 고르세요</h2></div><Sparkles className="h-5 w-5 text-[#C58B52]" /></div><div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">{tools.map(({ title, body, icon: Icon, target, label }) => <button key={title} type="button" onClick={() => onOpen(target)} className="group rounded-xl border border-[#E6E6E3] bg-white p-5 text-left transition-all hover:-translate-y-0.5 hover:border-[#2D4A3E] hover:shadow-[0_8px_24px_rgba(45,74,62,0.08)] cursor-pointer"><div className="flex items-start justify-between"><span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EEF2ED] text-[#2D4A3E]"><Icon className="h-4 w-4" /></span><ArrowRight className="h-4 w-4 text-[#A1A1AA] transition-transform group-hover:translate-x-1 group-hover:text-[#2D4A3E]" /></div><h3 className="mt-5 font-medium text-[#18181B]">{title}</h3><p className="mt-1 text-sm leading-relaxed text-[#52525B]">{body}</p><span className="mt-4 inline-block text-xs font-medium text-[#2D4A3E]">{label}</span></button>)}</div></section>
+    <section className="grid grid-cols-1 gap-4 lg:grid-cols-[1.15fr_0.85fr]"><div className="rounded-xl border border-[#E6E6E3] bg-white p-5"><div className="mb-4 flex items-center justify-between"><div><p className="text-xs text-[#71717A]">최근 기록</p><h2 className="mt-1 font-serif text-xl font-semibold text-[#18181B]">이어 하던 작업</h2></div><Coffee className="h-4 w-4 text-[#2D4A3E]" /></div>{recentRecipes.length === 0 ? <p className="py-5 text-sm text-[#71717A]">아직 저장된 레시피가 없습니다. 첫 기록을 시작해 보세요.</p> : <div className="space-y-2">{recentRecipes.map((recipe) => <button key={recipe.id} type="button" onClick={() => onOpen('recipe')} className="flex w-full cursor-pointer items-center justify-between rounded-lg bg-[#F7F7F5] px-3 py-3 text-left hover:bg-[#EEF2ED]"><span><span className="block text-sm font-medium text-[#18181B]">{recipe.title || recipe.beanName}</span><span className="mt-0.5 block text-xs text-[#71717A]">{recipe.beanName} · {recipe.brewer}</span></span><ArrowRight className="h-4 w-4 text-[#A1A1AA]" /></button>)}</div>}</div><div className="rounded-xl border border-[#E6E6E3] bg-[#F7F7F5] p-5"><div className="flex items-center gap-2"><BookOpen className="h-4 w-4 text-[#2D4A3E]" /><h2 className="font-medium text-[#18181B]">지식창고</h2></div><p className="mt-2 text-sm leading-relaxed text-[#52525B]">검증된 레시피와 채택 답변을 다음 작업에 다시 활용하세요.</p><button type="button" onClick={() => onOpen('wiki')} className="mt-5 inline-flex cursor-pointer items-center gap-1.5 text-sm font-medium text-[#2D4A3E]">지식 둘러보기 <ArrowRight className="h-4 w-4" /></button></div></section>
+  </div>;
 }
