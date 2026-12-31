@@ -35,6 +35,7 @@ export function DashboardView({ profile, rank, recipes, sessions, questions, cos
   const topFlavor = Object.entries(flavorCounts).sort((a, b) => b[1] - a[1])[0]?.[0] ?? '아직 없음';
   const latestCost = [...costPresets].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
   const latestCostMetrics = latestCost ? computeCostMetrics(latestCost) : null;
+  const myReplicationCount = mine.reduce((sum, recipe) => sum + recipe.replications.length, 0);
   const gettingStartedSteps = [
     { label: '첫 레시피 만들기', detail: '원두와 추출값을 기록하세요.', done: mine.length > 0, target: 'recipe' as const, subTab: 'tool' as RecipeSubTab },
     { label: '원두 허브 열어보기', detail: '원두에 연결된 기록을 확인하세요.', done: mine.length > 0, target: 'recipe' as const, subTab: 'beans' as RecipeSubTab },
@@ -60,7 +61,6 @@ export function DashboardView({ profile, rank, recipes, sessions, questions, cos
   const nextWork = recentWork.slice(1, 4);
   const latestRecipe = recentRecipes[0];
   const totalReplications = recipes.reduce((sum, recipe) => sum + recipe.replications.length, 0);
-  const myReplicationCount = mine.reduce((sum, recipe) => sum + recipe.replications.length, 0);
   const mostReplicated = [...recipes].sort((a, b) => b.replications.length - a.replications.length)[0];
   const recentQuestions = [...questions].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 3);
   const activityFeed = [
