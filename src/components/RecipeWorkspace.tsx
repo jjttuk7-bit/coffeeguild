@@ -46,6 +46,7 @@ import {
   makeId,
 } from '../lib/coffeeMath';
 import { ExtractionChart } from './ExtractionChart';
+import { WorkspaceStepBar } from './WorkspaceStepBar';
 import { CostCalculator } from './CostCalculator';
 import { RoastingLogView } from './RoastingLogView';
 import { GUILD_IMAGES } from '../data/seedData';
@@ -561,13 +562,14 @@ export function RecipeWorkspace({
     <div className="space-y-6">
       {/* Workspace sub-navigation strip */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E6E6E3] pb-4">
-        <div className="flex items-center gap-1 p-1 bg-[#F4F4F2] rounded-lg">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-4">
+        <div className="flex items-center gap-1 overflow-x-auto p-1 bg-[#F4F4F2] rounded-lg">
           {[
-            { id: 'tool' as const, label: '레시피 노트' },
-            { id: 'explore' as const, label: `길드 레시피 (${recipes.filter((r) => r.isPublic).length})` },
-            { id: 'beans' as const, label: `원두 카드 (${beanCards.length})` },
-            { id: 'roasting' as const, label: '로스팅 로그' },
-            { id: 'cost' as const, label: '원가 계산기' },
+            { id: 'tool' as const, label: '기록 시작' },
+            { id: 'explore' as const, label: `공개 레시피 (${recipes.filter((r) => r.isPublic).length})` },
+            { id: 'beans' as const, label: `원두 허브 (${beanCards.length})` },
+            { id: 'roasting' as const, label: '로스팅 기록' },
+            { id: 'cost' as const, label: '원가 계산' },
           ].map((tab) => (
             <button
               key={tab.id}
@@ -582,6 +584,8 @@ export function RecipeWorkspace({
               {tab.label}
             </button>
           ))}
+        </div>
+        <WorkspaceStepBar current={subTab === 'tool' ? 'input' : subTab === 'explore' || subTab === 'beans' ? 'result' : 'input'} />
         </div>
 
         <p className="text-xs text-[#71717A] hidden sm:block">
