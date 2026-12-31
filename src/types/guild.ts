@@ -2,7 +2,7 @@ export type GuildRank = '견습' | '직인' | '마스터';
 
 export type NavSection = 'recipes' | 'cupping' | 'questions' | 'wiki';
 
-export type RecipeSubTab = 'tool' | 'explore' | 'cost';
+export type RecipeSubTab = 'tool' | 'explore' | 'beans' | 'cost';
 
 export type ExtractionMode = 'tds' | 'ratio';
 

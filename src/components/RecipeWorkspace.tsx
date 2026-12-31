@@ -230,6 +230,26 @@ export function RecipeWorkspace({
     });
   }, [recipes, searchQuery, brewerFilter, scopeFilter, sortOrder]);
 
+  const beanCards = useMemo(() => {
+    const grouped = new Map<string, Recipe[]>();
+    recipes.forEach((recipe) => {
+      grouped.set(recipe.beanName, [...(grouped.get(recipe.beanName) || []), recipe]);
+    });
+    return Array.from(grouped, ([beanName, beanRecipes]) => {
+      const first = beanRecipes[0];
+      return {
+        beanName,
+        roastery: first.roastery,
+        origin: first.origin,
+        process: first.process,
+        roastLevel: first.roastLevel,
+        flavorNotes: Array.from(new Set(beanRecipes.flatMap((recipe) => recipe.flavorNotes))),
+        recipeCount: beanRecipes.length,
+        publicCount: beanRecipes.filter((recipe) => recipe.isPublic).length,
+      };
+    });
+  }, [recipes]);
+
   const handleCopyShareLink = async (recipe: Recipe) => {
     const url = encodeRecipeShareUrl(recipe);
     try {
@@ -351,6 +371,7 @@ export function RecipeWorkspace({
           {[
             { id: 'tool' as const, label: '레시피 노트' },
             { id: 'explore' as const, label: `길드 레시피 (${recipes.filter((r) => r.isPublic).length})` },
+            { id: 'beans' as const, label: `원두 카드 (${beanCards.length})` },
             { id: 'cost' as const, label: '원가 계산기' },
           ].map((tab) => (
             <button
@@ -1397,6 +1418,42 @@ export function RecipeWorkspace({
               </div>
             )}
           </div>
+        </div>
+      )}
+
+      {subTab === 'beans' && (
+        <div className="space-y-6">
+          <div className="border-b border-[#E6E6E3] pb-5">
+            <p className="text-xs text-[#71717A] mb-1.5">원두 카드 · 레시피와 커핑의 중심 정보</p>
+            <h1 className="font-serif text-2xl font-semibold tracking-tight text-[#18181B]">한 번 기록한 원두를 다시 꺼내 쓰세요</h1>
+            <p className="text-sm text-[#52525B] mt-2">현재 레시피에 기록된 원두를 자동으로 묶어 산지·가공·향미와 연결된 레시피 수를 보여줍니다.</p>
+          </div>
+          {beanCards.length === 0 ? (
+            <div className="bg-[#FFFFFF] border border-[#E6E6E3] rounded-xl p-10 text-center text-sm text-[#71717A]">
+              레시피를 저장하면 원두 카드가 만들어집니다.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {beanCards.map((bean) => (
+                <article key={bean.beanName} className="bg-[#FFFFFF] border border-[#E6E6E3] rounded-xl p-5 space-y-4">
+                  <div>
+                    <p className="text-xs text-[#71717A]">{bean.roastery} · {bean.origin}</p>
+                    <h2 className="font-serif text-xl font-semibold text-[#18181B] mt-1">{bean.beanName}</h2>
+                    <p className="text-xs text-[#52525B] mt-1">{bean.process} · {bean.roastLevel}</p>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {bean.flavorNotes.length > 0 ? bean.flavorNotes.map((note) => (
+                      <span key={note} className="px-2 py-1 rounded-full bg-[#F4F4F2] text-xs text-[#52525B]">{note}</span>
+                    )) : <span className="text-xs text-[#71717A]">향미 노트 없음</span>}
+                  </div>
+                  <div className="flex items-center justify-between border-t border-[#ECECE9] pt-3 text-xs text-[#71717A]">
+                    <span>연결 레시피 {bean.recipeCount}개</span>
+                    <span>공개 {bean.publicCount}개</span>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
