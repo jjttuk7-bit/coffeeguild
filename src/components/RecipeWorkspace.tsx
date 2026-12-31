@@ -103,6 +103,7 @@ export function RecipeWorkspace({
   const [searchQuery, setSearchQuery] = useState('');
   const [brewerFilter, setBrewerFilter] = useState<BrewMethod | '전체'>('전체');
   const [scopeFilter, setScopeFilter] = useState<'all_public' | 'mine' | 'verified'>('all_public');
+  const [sortOrder, setSortOrder] = useState<'latest' | 'replications' | 'rating'>('latest');
 
   // Flavor tag input helper
   const [flavorInput, setFlavorInput] = useState(draftRecipe.flavorNotes.join(', '));
@@ -145,6 +146,35 @@ export function RecipeWorkspace({
     [recipes, selectedRecipeId]
   );
 
+  const replicationSummary = useMemo(() => {
+    if (!selectedRecipe || selectedRecipe.replications.length === 0) return null;
+    const logs = selectedRecipe.replications;
+    const average = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
+    const avgRating = average(logs.map((log) => log.rating));
+    const avgTemp = average(logs.map((log) => log.tempC));
+    const avgTime = average(logs.map((log) => log.timeSec));
+    const yields = logs.flatMap((log) => (typeof log.yieldPct === 'number' ? [log.yieldPct] : []));
+    const avgYield = yields.length > 0 ? average(yields) : null;
+
+    return {
+      avgRating,
+      avgTemp,
+      avgTime,
+      avgYield,
+      tempDelta: avgTemp - selectedRecipe.waterTempC,
+      timeDelta: avgTime - selectedRecipe.totalTimeSec,
+      yieldDelta:
+        avgYield !== null
+          ? avgYield -
+            (calculateExtractionYield(
+              selectedRecipe.tds,
+              selectedRecipe.beverageWeightG,
+              selectedRecipe.doseG
+            ) ?? avgYield)
+          : null,
+    };
+  }, [selectedRecipe]);
+
   // Sync replication defaults when opening a recipe detail
   useEffect(() => {
     if (selectedRecipe) {
@@ -173,7 +203,7 @@ export function RecipeWorkspace({
 
   const filteredRecipes = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return recipes.filter((r) => {
+    const matches = recipes.filter((r) => {
       if (scopeFilter === 'all_public' && !r.isPublic) return false;
       if (scopeFilter === 'mine' && !r.isMine) return false;
       if (scopeFilter === 'verified' && (!r.isPublic || !r.verified)) return false;
@@ -187,7 +217,18 @@ export function RecipeWorkspace({
         r.flavorNotes.some((n) => n.toLowerCase().includes(q))
       );
     });
-  }, [recipes, searchQuery, brewerFilter, scopeFilter]);
+    return [...matches].sort((a, b) => {
+      if (sortOrder === 'replications') return b.replications.length - a.replications.length;
+      if (sortOrder === 'rating') {
+        const averageRating = (recipe: Recipe) =>
+          recipe.replications.length === 0
+            ? 0
+            : recipe.replications.reduce((sum, log) => sum + log.rating, 0) / recipe.replications.length;
+        return averageRating(b) - averageRating(a);
+      }
+      return b.updatedAt.localeCompare(a.updatedAt);
+    });
+  }, [recipes, searchQuery, brewerFilter, scopeFilter, sortOrder]);
 
   const handleCopyShareLink = async (recipe: Recipe) => {
     const url = encodeRecipeShareUrl(recipe);
@@ -964,6 +1005,16 @@ export function RecipeWorkspace({
                   {method}
                 </button>
               ))}
+              <select
+                value={sortOrder}
+                onChange={(e) => setSortOrder(e.target.value as typeof sortOrder)}
+                aria-label="레시피 정렬"
+                className="ml-auto h-8 px-2.5 text-xs bg-[#FFFFFF] border border-[#E6E6E3] rounded-md text-[#52525B]"
+              >
+                <option value="latest">최신순</option>
+                <option value="replications">따라 해본 순</option>
+                <option value="rating">만족도순</option>
+              </select>
             </div>
           </div>
 
@@ -1209,6 +1260,42 @@ export function RecipeWorkspace({
                   <h4 className="text-sm font-semibold text-[#18181B]">
                     따라 해봤어요 ({selectedRecipe.replications.length})
                   </h4>
+
+                  {replicationSummary && (
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2" aria-label="복제 결과 요약">
+                      {[
+                        ['평균 만족도', `${replicationSummary.avgRating.toFixed(1)}/5`],
+                        ['평균 온도', `${replicationSummary.avgTemp.toFixed(1)}°C`],
+                        ['평균 시간', formatTimeMMSS(Math.round(replicationSummary.avgTime))],
+                        [
+                          '평균 수율',
+                          replicationSummary.avgYield !== null
+                            ? `${replicationSummary.avgYield.toFixed(2)}%`
+                            : 'TDS 미입력',
+                        ],
+                      ].map(([label, value]) => (
+                        <div key={label} className="rounded-lg bg-[#F4F4F2] px-3 py-2">
+                          <p className="text-[11px] text-[#71717A]">{label}</p>
+                          <p className="mt-0.5 font-mono tabular-nums text-sm font-semibold text-[#18181B]">{value}</p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {replicationSummary && (
+                    <p className="text-xs text-[#71717A]">
+                      원본 대비 평균 변화 · 온도 {replicationSummary.tempDelta >= 0 ? '+' : ''}
+                      {replicationSummary.tempDelta.toFixed(1)}°C · 시간 {replicationSummary.timeDelta >= 0 ? '+' : ''}
+                      {Math.round(replicationSummary.timeDelta)}초
+                      {replicationSummary.yieldDelta !== null && (
+                        <>
+                          {' '}
+                          · 수율 {replicationSummary.yieldDelta >= 0 ? '+' : ''}
+                          {replicationSummary.yieldDelta.toFixed(2)}%p
+                        </>
+                      )}
+                    </p>
+                  )}
 
                   <div className="space-y-3">
                     {selectedRecipe.replications.length === 0 ? (
