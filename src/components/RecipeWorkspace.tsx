@@ -1,9 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowRight,
+  Calculator,
   Clock,
   Copy,
+  Coffee,
   Eye,
   EyeOff,
+  FlaskConical,
+  Flame,
   Link2,
   Pause,
   Play,
@@ -126,6 +131,7 @@ export function RecipeWorkspace({
   const [scopeFilter, setScopeFilter] = useState<'all_public' | 'mine' | 'verified'>('all_public');
   const [sortOrder, setSortOrder] = useState<'latest' | 'replications' | 'rating'>('latest');
   const [selectedRecipePresetId, setSelectedRecipePresetId] = useState('');
+  const [selectedBeanName, setSelectedBeanName] = useState<string | null>(null);
 
   // Flavor tag input helper
   const [flavorInput, setFlavorInput] = useState(draftRecipe.flavorNotes.join(', '));
@@ -276,9 +282,18 @@ export function RecipeWorkspace({
           return sessionName.includes(beanName.toLowerCase()) || beanName.toLowerCase().includes(session.revealedName.toLowerCase());
         }).length,
         roastingCount: roastingLogs.filter((log) => log.beanName.toLowerCase() === beanName.toLowerCase()).length,
+        costCount: costPresets.filter((preset) => preset.name.toLowerCase().includes(beanName.toLowerCase())).length,
       };
     });
-  }, [recipes, cuppingSessions, roastingLogs]);
+  }, [recipes, cuppingSessions, roastingLogs, costPresets]);
+
+  const selectedBean = beanCards.find((bean) => bean.beanName === selectedBeanName) ?? null;
+  const selectedBeanRecipes = selectedBean ? recipes.filter((recipe) => recipe.beanName === selectedBean.beanName) : [];
+  const selectedBeanSessions = selectedBean ? cuppingSessions.filter((session) => {
+    const sessionName = `${session.revealedName} ${session.title}`.toLowerCase();
+    return sessionName.includes(selectedBean.beanName.toLowerCase()) || selectedBean.beanName.toLowerCase().includes(session.revealedName.toLowerCase());
+  }) : [];
+  const selectedBeanRoasts = selectedBean ? roastingLogs.filter((log) => log.beanName.toLowerCase() === selectedBean.beanName.toLowerCase()) : [];
 
   const handleCopyShareLink = async (recipe: Recipe) => {
     const url = encodeRecipeShareUrl(recipe);
@@ -425,6 +440,21 @@ export function RecipeWorkspace({
     setFlavorInput(nextDraft.flavorNotes.join(', '));
     onSubTabChange('tool');
     onNotify('원두 정보가 입력된 새 레시피 기록을 시작합니다.');
+  };
+
+  const handleStartBeanAction = (action: 'recipe' | 'cupping' | 'roasting' | 'cost') => {
+    if (!selectedBean) return;
+    if (action === 'recipe') {
+      handleStartFromBean(selectedBean.recipeId);
+      return;
+    }
+    if (action === 'cupping') {
+      onSubTabChange('tool');
+      onNotify(`${selectedBean.beanName}으로 커핑 기록을 시작할 준비를 하세요.`);
+      return;
+    }
+    onSubTabChange(action);
+    onNotify(`${selectedBean.beanName} 관련 ${action === 'roasting' ? '로스팅 로그' : '원가 계산'}를 시작합니다.`);
   };
 
   const handleSaveCurrentDraft = () => {
@@ -1654,7 +1684,19 @@ export function RecipeWorkspace({
               레시피를 저장하면 원두 카드가 만들어집니다.
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-4">
+              {selectedBean && (
+                <section className="rounded-2xl bg-[#241B17] p-5 text-white shadow-[0_12px_30px_rgba(36,27,23,0.16)] sm:p-6">
+                  <div className="flex flex-wrap items-start justify-between gap-4">
+                    <div><p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#D7A06E]">Bean workspace</p><h2 className="mt-2 font-serif text-2xl font-semibold">{selectedBean.beanName}</h2><p className="mt-2 text-sm text-white/60">{selectedBean.roastery} · {selectedBean.origin} · {selectedBean.process} · {selectedBean.roastLevel}</p></div>
+                    <button type="button" onClick={() => setSelectedBeanName(null)} className="rounded-full border border-white/15 px-3 py-1.5 text-xs text-white/70 hover:border-white/40 hover:text-white">목록으로</button>
+                  </div>
+                  <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4"><div className="rounded-xl bg-white/8 p-3"><p className="text-[11px] text-white/50">레시피</p><p className="mt-1 font-mono text-xl text-[#D7A06E]">{selectedBeanRecipes.length}</p></div><div className="rounded-xl bg-white/8 p-3"><p className="text-[11px] text-white/50">커핑</p><p className="mt-1 font-mono text-xl text-[#D7A06E]">{selectedBeanSessions.length}</p></div><div className="rounded-xl bg-white/8 p-3"><p className="text-[11px] text-white/50">로스팅</p><p className="mt-1 font-mono text-xl text-[#D7A06E]">{selectedBeanRoasts.length}</p></div><div className="rounded-xl bg-white/8 p-3"><p className="text-[11px] text-white/50">원가 메뉴</p><p className="mt-1 font-mono text-xl text-[#D7A06E]">{selectedBean.costCount}</p></div></div>
+                  <div className="mt-5 flex flex-wrap gap-2"><button type="button" onClick={() => handleStartBeanAction('recipe')} className="inline-flex items-center gap-2 rounded-full bg-[#D7A06E] px-4 py-2 text-sm font-semibold text-[#241B17] hover:bg-[#E5B887]"><Coffee className="h-4 w-4" />레시피 만들기</button><button type="button" onClick={() => handleStartBeanAction('cupping')} className="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 text-sm font-medium text-white hover:border-[#D7A06E] hover:text-[#D7A06E]"><FlaskConical className="h-4 w-4" />커핑 시작</button><button type="button" onClick={() => handleStartBeanAction('roasting')} className="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 text-sm font-medium text-white hover:border-[#D7A06E] hover:text-[#D7A06E]"><Flame className="h-4 w-4" />로스팅 기록</button><button type="button" onClick={() => handleStartBeanAction('cost')} className="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 text-sm font-medium text-white hover:border-[#D7A06E] hover:text-[#D7A06E]"><Calculator className="h-4 w-4" />원가 계산</button></div>
+                  <div className="mt-5 border-t border-white/10 pt-4"><p className="text-xs font-semibold text-white/70">최근 연결 기록</p><div className="mt-2 space-y-1.5">{selectedBeanRecipes.slice(0, 3).map((recipe) => <button key={recipe.id} type="button" onClick={() => { onSelectRecipeId(recipe.id); onSubTabChange('explore'); }} className="flex w-full items-center justify-between rounded-lg bg-white/6 px-3 py-2 text-left text-sm hover:bg-white/10"><span>{recipe.title || recipe.beanName}</span><ArrowRight className="h-4 w-4 text-[#D7A06E]" /></button>)}{selectedBeanRecipes.length === 0 && <p className="text-xs text-white/45">아직 연결된 레시피가 없습니다.</p>}</div></div>
+                </section>
+              )}
+              {!selectedBean && <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {beanCards.map((bean) => (
                 <article key={bean.beanName} className="bg-[#FFFFFF] border border-[#E6E6E3] rounded-xl p-5 space-y-4">
                   <div>
@@ -1673,13 +1715,14 @@ export function RecipeWorkspace({
                   </div>
                   <button
                     type="button"
-                    onClick={() => handleStartFromBean(bean.recipeId)}
+                    onClick={() => setSelectedBeanName(bean.beanName)}
                     className="w-full rounded-lg bg-[#2D4A3E] px-3 py-2.5 text-sm font-medium text-white hover:bg-[#223A31] transition-colors cursor-pointer"
                   >
-                    이 원두로 기록 시작
+                    원두 허브 열기
                   </button>
                 </article>
               ))}
+              </div>}
             </div>
           )}
         </div>
