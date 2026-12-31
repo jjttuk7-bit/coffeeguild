@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowUpRight, Check } from 'lucide-react';
+import { ArrowUpRight, Check, Search } from 'lucide-react';
 import { GuildProfile, GuildRank, WikiArticle, WikiEditProposal } from '../types/guild';
 import { GUILD_IMAGES } from '../data/seedData';
 import { makeId } from '../lib/coffeeMath';
@@ -27,10 +27,24 @@ export function KnowledgeWikiView({
   const [proposalSummary, setProposalSummary] = useState('');
   const [proposalText, setProposalText] = useState('');
   const [showProposalForm, setShowProposalForm] = useState(false);
+  const [search, setSearch] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('전체');
+
+  const categories = useMemo(() => ['전체', ...Array.from(new Set(articles.map((article) => article.category)))], [articles]);
+  const visibleArticles = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    return articles.filter((article) => {
+      if (categoryFilter !== '전체' && article.category !== categoryFilter) return false;
+      if (!query) return true;
+      return `${article.title} ${article.summary} ${article.sections.map((section) => section.body).join(' ')}`
+        .toLowerCase()
+        .includes(query);
+    });
+  }, [articles, search, categoryFilter]);
 
   const active = useMemo(
-    () => articles.find((a) => a.id === selectedId) || articles[0] || null,
-    [articles, selectedId]
+    () => visibleArticles.find((a) => a.id === selectedId) || visibleArticles[0] || null,
+    [visibleArticles, selectedId]
   );
 
   const handleSubmitProposal = (e: React.FormEvent) => {
@@ -55,7 +69,7 @@ export function KnowledgeWikiView({
   if (!active) return null;
 
   return (
-    <div className="space-y-6">
+      <div className="space-y-6">
       {/* Calm editorial header */}
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] items-stretch bg-[#FFFFFF] border border-[#E6E6E3] rounded-xl overflow-hidden">
         <div className="p-6 flex flex-col justify-center">
@@ -77,10 +91,35 @@ export function KnowledgeWikiView({
         </div>
       </div>
 
+      <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+        <div className="relative flex-1 max-w-lg">
+          <Search className="w-4 h-4 text-[#71717A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="지식창고 문서 검색"
+            aria-label="지식창고 문서 검색"
+            className="w-full h-10 pl-9 pr-3 text-sm bg-[#FFFFFF] border border-[#E6E6E3] rounded-lg"
+          />
+        </div>
+        <select
+          value={categoryFilter}
+          onChange={(e) => setCategoryFilter(e.target.value)}
+          aria-label="지식창고 카테고리"
+          className="h-10 px-3 text-sm bg-[#FFFFFF] border border-[#E6E6E3] rounded-lg text-[#52525B]"
+        >
+          {categories.map((category) => (
+            <option key={category} value={category}>{category}</option>
+          ))}
+        </select>
+        <span className="text-xs text-[#71717A] whitespace-nowrap">{visibleArticles.length}개 문서</span>
+      </div>
+
       {/* Article index + Long-form reader */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <aside className="lg:col-span-4 space-y-2">
-          {articles.map((art) => {
+          {visibleArticles.map((art) => {
             const isActive = art.id === active.id;
             return (
               <button
@@ -121,6 +160,21 @@ export function KnowledgeWikiView({
             <p className="text-sm text-[#52525B] leading-relaxed">{active.summary}</p>
           </header>
 
+          {active.sections.length > 1 && (
+            <nav aria-label="문서 목차" className="bg-[#F4F4F2] rounded-lg p-4">
+              <p className="text-xs font-semibold text-[#18181B] mb-2">이 문서의 목차</p>
+              <ol className="space-y-1.5">
+                {active.sections.map((section, index) => (
+                  <li key={section.heading}>
+                    <a href={`#wiki-section-${index}`} className="text-xs text-[#2D4A3E] hover:underline">
+                      {section.heading}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          )}
+
           {active.formula && (
             <div className="bg-[#F4F4F2] rounded-lg p-5 space-y-1.5">
               <p className="text-xs font-medium text-[#52525B]">{active.formula.label}</p>
@@ -132,8 +186,8 @@ export function KnowledgeWikiView({
           )}
 
           <div className="space-y-6 max-w-[68ch]">
-            {active.sections.map((sec) => (
-              <section key={sec.heading} className="space-y-2">
+            {active.sections.map((sec, index) => (
+              <section id={`wiki-section-${index}`} key={sec.heading} className="space-y-2 scroll-mt-24">
                 <h3 className="text-base font-semibold text-[#18181B]">{sec.heading}</h3>
                 <p className="text-[15px] text-[#3F3F46] leading-[1.75]">{sec.body}</p>
               </section>
