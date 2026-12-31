@@ -17,6 +17,9 @@
   --color-guild-accent-hover: #233b31;
   --color-guild-amber: #b45309;
   --color-guild-danger: #b91c1c;
+  --color-guild-espresso: #241b17;
+  --color-guild-paper: #f4eee5;
+  --color-guild-copper: #b56c3d;
 }
 
 @layer base {
@@ -26,9 +29,28 @@
   }
 
   body {
-    background-color: var(--color-guild-canvas);
+    background-color: var(--color-guild-paper);
     color: var(--color-guild-ink);
     font-feature-settings: "tnum" on, "lnum" on;
+    background-image:
+      radial-gradient(circle at 12% 8%, rgba(181, 108, 61, 0.08), transparent 24rem),
+      radial-gradient(circle at 88% 24%, rgba(45, 74, 62, 0.06), transparent 28rem),
+      linear-gradient(rgba(36, 27, 23, 0.018) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(36, 27, 23, 0.018) 1px, transparent 1px);
+    background-size: auto, auto, 32px 32px, 32px 32px;
+  }
+
+  ::selection {
+    background: #c88b62;
+    color: #241b17;
+  }
+
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+  }
+
+  button {
+    letter-spacing: -0.01em;
   }
 
   button,

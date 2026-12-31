@@ -411,9 +411,9 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAFAFA] text-[#18181B]">
+    <div className="min-h-screen flex flex-col bg-transparent text-[#18181B]">
       {/* Strict 3-zone Top Bar Contract */}
-      <header className="sticky top-0 z-40 bg-[#FFFFFF]/95 backdrop-blur-sm border-b border-[#E6E6E3]">
+      <header className="sticky top-0 z-40 bg-[#241B17]/95 text-white backdrop-blur-xl border-b border-white/10 shadow-[0_8px_30px_rgba(36,27,23,0.08)]">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
           {/* Zone 1: Single-line Brand Wordmark */}
           <button
@@ -422,10 +422,10 @@ export default function App() {
               setNav('recipes');
               setRecipeSubTab('tool');
             }}
-            className="font-serif text-lg font-bold tracking-tight text-[#18181B] whitespace-nowrap shrink-0 cursor-pointer"
+            className="font-serif text-lg font-bold tracking-tight text-white whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <span className="font-serif text-lg font-bold tracking-[0.08em] text-[#18181B]">
-              COFFEEGUILD
+              <span className="font-serif text-lg font-bold tracking-[0.08em] text-white">
+              COFFEE<span className="text-[#D7A06E]">GUILD</span>
             </span>
           </button>
 
@@ -443,8 +443,8 @@ export default function App() {
                   onClick={() => setNav(item.id)}
                   className={`py-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer border-b-2 ${
                     active
-                      ? 'text-[#18181B] border-[#2D4A3E]'
-                      : 'text-[#52525B] border-transparent hover:text-[#18181B]'
+                      ? 'text-white border-[#D7A06E]'
+                      : 'text-white/60 border-transparent hover:text-white'
                   }`}
                 >
                   {item.label}
@@ -463,7 +463,7 @@ export default function App() {
                 setRecipeSubTab('tool');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className="px-4 py-2 text-xs sm:text-sm font-medium text-white bg-[#2D4A3E] rounded-lg hover:bg-[#233B31] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="px-4 py-2 text-xs sm:text-sm font-medium text-[#241B17] bg-[#D7A06E] rounded-full hover:bg-[#E5B887] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               + 기록하기
             </button>
