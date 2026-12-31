@@ -61,6 +61,7 @@ export interface Recipe {
   steps: ExtractionStep[];
   flavorNotes: string[];
   memo: string;
+  rating?: number;
   isPublic: boolean;
   isMine: boolean;
   verified: boolean;

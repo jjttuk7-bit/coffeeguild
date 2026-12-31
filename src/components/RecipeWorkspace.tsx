@@ -224,8 +224,9 @@ export function RecipeWorkspace({
       if (sortOrder === 'rating') {
         const averageRating = (recipe: Recipe) =>
           recipe.replications.length === 0
-            ? 0
-            : recipe.replications.reduce((sum, log) => sum + log.rating, 0) / recipe.replications.length;
+            ? recipe.rating ?? 0
+            : (recipe.replications.reduce((sum, log) => sum + log.rating, 0) + (recipe.rating ?? 0)) /
+              (recipe.replications.length + (recipe.rating ? 1 : 0));
         return averageRating(b) - averageRating(a);
       }
       return b.updatedAt.localeCompare(a.updatedAt);
@@ -633,6 +634,42 @@ export function RecipeWorkspace({
                   />
                 </label>
               </div>
+
+              {!showAdvancedEntry && (
+                <div className="pt-4 border-t border-[#E6E6E3] space-y-3">
+                  <label className="block">
+                    <span className="block text-xs font-medium text-[#52525B] mb-1.5">결과 한 줄</span>
+                    <textarea
+                      rows={3}
+                      value={draftRecipe.memo}
+                      onChange={(e) => onDraftChange({ ...draftRecipe, memo: e.target.value })}
+                      placeholder="예: 단맛이 좋고 식으면서 자스민 향이 선명해짐"
+                      className="w-full px-3 py-2.5 text-sm bg-[#FAFAFA] border border-[#E6E6E3] rounded-lg resize-y"
+                    />
+                  </label>
+                  <div>
+                    <span className="block text-xs font-medium text-[#52525B] mb-1.5">오늘의 만족도</span>
+                    <div className="flex items-center gap-1">
+                      {[1, 2, 3, 4, 5].map((score) => (
+                        <button
+                          key={score}
+                          type="button"
+                          onClick={() => onDraftChange({ ...draftRecipe, rating: score })}
+                          aria-label={`${score}점`}
+                          className={`w-9 h-9 rounded-md text-sm font-semibold cursor-pointer ${
+                            (draftRecipe.rating ?? 0) >= score
+                              ? 'bg-[#2D4A3E] text-white'
+                              : 'bg-[#F4F4F2] text-[#71717A] hover:bg-[#E6E6E3]'
+                          }`}
+                        >
+                          {score}
+                        </button>
+                      ))}
+                      <span className="text-xs text-[#71717A] ml-2">{draftRecipe.rating ? `${draftRecipe.rating}/5` : '선택 사항'}</span>
+                    </div>
+                  </div>
+                </div>
+              )}
 
               {/* Numeric Extraction Parameters */}
               <div className={`${showAdvancedEntry ? '' : 'hidden'} pt-4 border-t border-[#E6E6E3] grid grid-cols-2 sm:grid-cols-3 gap-4`}>
