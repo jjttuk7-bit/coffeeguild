@@ -141,6 +141,7 @@ export function RecipeWorkspace({
   const [repRating, setRepRating] = useState(5);
   const [repComment, setRepComment] = useState('');
   const [repAdjust, setRepAdjust] = useState('');
+  const [showAdvancedEntry, setShowAdvancedEntry] = useState(false);
 
   const selectedRecipe = useMemo(
     () => recipes.find((r) => r.id === selectedRecipeId) || null,
@@ -450,6 +451,16 @@ export function RecipeWorkspace({
             <div className="lg:col-span-7 bg-[#FFFFFF] border border-[#E6E6E3] rounded-xl p-6 space-y-6">
               {/* Top control row */}
               <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E6E6E3]">
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-semibold text-[#18181B]">빠른 기록</span>
+                  <button
+                    type="button"
+                    onClick={() => setShowAdvancedEntry((current) => !current)}
+                    className="text-xs text-[#2D4A3E] underline underline-offset-4 cursor-pointer"
+                  >
+                    {showAdvancedEntry ? '상세 설정 닫기' : '상세 설정 열기'}
+                  </button>
+                </div>
                 <div className="flex items-center gap-1 p-1 bg-[#F4F4F2] rounded-lg">
                   {(['tds', 'ratio'] as ExtractionMode[]).map((mode) => (
                     <button
@@ -502,7 +513,7 @@ export function RecipeWorkspace({
 
               {/* Bean & Title */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <label className="sm:col-span-2 block">
+                <label className={`sm:col-span-2 block ${showAdvancedEntry ? '' : 'hidden'}`}>
                   <span className="block text-xs font-medium text-[#52525B] mb-1.5">레시피 제목</span>
                   <input
                     type="text"
@@ -524,7 +535,7 @@ export function RecipeWorkspace({
                   />
                 </label>
 
-                <label className="block">
+                <label className={`block ${showAdvancedEntry ? '' : 'hidden'}`}>
                   <span className="block text-xs font-medium text-[#52525B] mb-1.5">로스터리 / 출처</span>
                   <input
                     type="text"
@@ -535,7 +546,7 @@ export function RecipeWorkspace({
                   />
                 </label>
 
-                <label className="block">
+                <label className={`block ${showAdvancedEntry ? '' : 'hidden'}`}>
                   <span className="block text-xs font-medium text-[#52525B] mb-1.5">산지 · 가공</span>
                   <input
                     type="text"
@@ -553,7 +564,7 @@ export function RecipeWorkspace({
                   />
                 </label>
 
-                <label className="block">
+                <label className={`block ${showAdvancedEntry ? '' : 'hidden'}`}>
                   <span className="block text-xs font-medium text-[#52525B] mb-1.5">배전도</span>
                   <select
                     value={draftRecipe.roastLevel}
@@ -600,7 +611,7 @@ export function RecipeWorkspace({
                   </select>
                 </label>
 
-                <label className="block">
+                <label className={`${showAdvancedEntry ? '' : 'hidden'} block`}>
                   <span className="block text-xs font-medium text-[#52525B] mb-1.5">그라인더</span>
                   <input
                     type="text"
@@ -611,7 +622,7 @@ export function RecipeWorkspace({
                   />
                 </label>
 
-                <label className="block">
+                <label className={`${showAdvancedEntry ? '' : 'hidden'} block`}>
                   <span className="block text-xs font-medium text-[#52525B] mb-1.5">분쇄도</span>
                   <input
                     type="text"
@@ -624,7 +635,7 @@ export function RecipeWorkspace({
               </div>
 
               {/* Numeric Extraction Parameters */}
-              <div className="pt-4 border-t border-[#E6E6E3] grid grid-cols-2 sm:grid-cols-3 gap-4">
+              <div className={`${showAdvancedEntry ? '' : 'hidden'} pt-4 border-t border-[#E6E6E3] grid grid-cols-2 sm:grid-cols-3 gap-4`}>
                 <label className="block">
                   <span className="block text-xs font-medium text-[#52525B] mb-1.5">원두 투입량 (g)</span>
                   <input
@@ -727,7 +738,7 @@ export function RecipeWorkspace({
               </div>
 
               {/* Pour Steps */}
-              <div className="pt-4 border-t border-[#E6E6E3] space-y-3">
+              <div className={`${showAdvancedEntry ? '' : 'hidden'} pt-4 border-t border-[#E6E6E3] space-y-3`}>
                 <div className="flex items-center justify-between">
                   <h3 className="text-xs font-semibold text-[#18181B]">단계별 붓기 / 추출 타임라인</h3>
                   <button
