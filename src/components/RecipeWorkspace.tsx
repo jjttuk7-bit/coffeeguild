@@ -169,6 +169,7 @@ export function RecipeWorkspace({
   const [repComment, setRepComment] = useState('');
   const [repAdjust, setRepAdjust] = useState('');
   const [showAdvancedEntry, setShowAdvancedEntry] = useState(false);
+  const [showReplicationAdvanced, setShowReplicationAdvanced] = useState(false);
 
   const selectedRecipe = useMemo(
     () => recipes.find((r) => r.id === selectedRecipeId) || null,
@@ -1623,57 +1624,18 @@ export function RecipeWorkspace({
 
                   {/* Add replication form */}
                   <form onSubmit={handleSubmitReplication} className="space-y-3 pt-3 border-t border-[#ECECE9]">
-                    <p className="text-xs font-medium text-[#18181B]">내 결과 덧붙이기</p>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                      <input
-                        type="text"
-                        value={repGrinder}
-                        onChange={(e) => setRepGrinder(e.target.value)}
-                        placeholder="그라인더"
-                        className="h-9 px-2.5 text-xs bg-[#FAFAFA] border border-[#E6E6E3] rounded-md"
-                      />
-                      <input
-                        type="text"
-                        value={repGrindSetting}
-                        onChange={(e) => setRepGrindSetting(e.target.value)}
-                        placeholder="분쇄도"
-                        className="h-9 px-2.5 text-xs bg-[#FAFAFA] border border-[#E6E6E3] rounded-md"
-                      />
-                      <input
-                        type="number"
-                        value={repTemp}
-                        onChange={(e) => setRepTemp(Number(e.target.value) || 0)}
-                        placeholder="온도"
-                        className="h-9 px-2.5 text-xs font-mono tabular-nums bg-[#FAFAFA] border border-[#E6E6E3] rounded-md"
-                      />
-                      <input
-                        type="text"
-                        value={repTds}
-                        onChange={(e) => setRepTds(e.target.value)}
-                        placeholder="TDS (선택)"
-                        className="h-9 px-2.5 text-xs font-mono tabular-nums bg-[#FAFAFA] border border-[#E6E6E3] rounded-md"
-                      />
+                    <div className="flex items-center justify-between gap-3"><p className="text-xs font-medium text-[#18181B]">내 결과 덧붙이기</p><button type="button" onClick={() => setShowReplicationAdvanced((current) => !current)} className="text-xs text-[#2D4A3E] underline underline-offset-4">{showReplicationAdvanced ? '상세 정보 닫기' : '상세 정보 추가'}</button></div>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                      <label className="text-[11px] text-[#71717A]">만족도<select value={repRating} onChange={(e) => setRepRating(Number(e.target.value))} className="mt-1 h-9 w-full px-2 text-xs bg-[#FAFAFA] border border-[#E6E6E3] rounded-md">{[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n}/5</option>)}</select></label>
+                      <label className="text-[11px] text-[#71717A]">추출 시간(초)<input type="number" value={repTime} onChange={(e) => setRepTime(Number(e.target.value) || 0)} className="mt-1 h-9 w-full px-2.5 text-xs font-mono tabular-nums bg-[#FAFAFA] border border-[#E6E6E3] rounded-md" /></label>
+                      <label className="text-[11px] text-[#71717A]">물 온도(°C)<input type="number" value={repTemp} onChange={(e) => setRepTemp(Number(e.target.value) || 0)} className="mt-1 h-9 w-full px-2.5 text-xs font-mono tabular-nums bg-[#FAFAFA] border border-[#E6E6E3] rounded-md" /></label>
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-[1fr_100px] gap-2">
-                      <input
-                        type="text"
-                        value={repAdjust}
-                        onChange={(e) => setRepAdjust(e.target.value)}
-                        placeholder="바꾼 변수 (선택, 예: 뜸 들이기 35초)"
-                        className="h-9 px-2.5 text-xs bg-[#FAFAFA] border border-[#E6E6E3] rounded-md"
-                      />
-                      <select
-                        value={repRating}
-                        onChange={(e) => setRepRating(Number(e.target.value))}
-                        className="h-9 px-2 text-xs bg-[#FAFAFA] border border-[#E6E6E3] rounded-md"
-                      >
-                        {[5, 4, 3, 2, 1].map((n) => (
-                          <option key={n} value={n}>
-                            만족 {n}/5
-                          </option>
-                        ))}
-                      </select>
-                    </div>
+                    {showReplicationAdvanced && <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                      <input type="text" value={repGrinder} onChange={(e) => setRepGrinder(e.target.value)} placeholder="그라인더" className="h-9 px-2.5 text-xs bg-[#FAFAFA] border border-[#E6E6E3] rounded-md" />
+                      <input type="text" value={repGrindSetting} onChange={(e) => setRepGrindSetting(e.target.value)} placeholder="분쇄도" className="h-9 px-2.5 text-xs bg-[#FAFAFA] border border-[#E6E6E3] rounded-md" />
+                      <input type="text" value={repTds} onChange={(e) => setRepTds(e.target.value)} placeholder="TDS (선택)" className="h-9 px-2.5 text-xs font-mono tabular-nums bg-[#FAFAFA] border border-[#E6E6E3] rounded-md" />
+                      <input type="text" value={repAdjust} onChange={(e) => setRepAdjust(e.target.value)} placeholder="바꾼 변수 (선택)" className="h-9 px-2.5 text-xs bg-[#FAFAFA] border border-[#E6E6E3] rounded-md sm:col-span-2" />
+                    </div>}
                     <textarea
                       rows={2}
                       required
