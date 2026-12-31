@@ -873,7 +873,7 @@ export function RecipeWorkspace({
               )}
 
               {/* Numeric Extraction Parameters */}
-              <div className={`${showAdvancedEntry ? '' : 'hidden'} pt-4 border-t border-[#E6E6E3] grid grid-cols-2 sm:grid-cols-3 gap-4`}>
+              <div className="pt-4 border-t border-[#E6E6E3] grid grid-cols-2 sm:grid-cols-3 gap-4">
                 <label className="block">
                   <span className="block text-xs font-medium text-[#52525B] mb-1.5">원두 투입량 (g)</span>
                   <input
@@ -909,7 +909,7 @@ export function RecipeWorkspace({
                   />
                 </label>
 
-                <label className="block">
+                <label className={`${showAdvancedEntry ? '' : 'hidden'} block`}>
                   <span className="block text-xs font-medium text-[#52525B] mb-1.5">추출액 무게 (g)</span>
                   <input
                     type="number"
@@ -923,7 +923,7 @@ export function RecipeWorkspace({
                   />
                 </label>
 
-                <label className="block">
+                <label className={`${showAdvancedEntry ? '' : 'hidden'} block`}>
                   <span className="block text-xs font-medium text-[#52525B] mb-1.5">물 온도 (°C)</span>
                   <input
                     type="number"
@@ -952,7 +952,7 @@ export function RecipeWorkspace({
                   />
                 </label>
 
-                <label className="block">
+                <label className={`${showAdvancedEntry ? '' : 'hidden'} block`}>
                   <span className="block text-xs font-medium text-[#52525B] mb-1.5">
                     TDS (%) {draftRecipe.extractionMode === 'ratio' ? '(선택)' : ''}
                   </span>
