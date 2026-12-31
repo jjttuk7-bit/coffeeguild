@@ -102,6 +102,13 @@ const NAV_ITEMS: { id: NavSection; label: string }[] = [
   { id: 'shop', label: '매장 운영' },
 ];
 
+const NAV_GROUPS: { label: string; items: NavSection[] }[] = [
+  { label: '작업 시작', items: ['recipes', 'cupping'] },
+  { label: '길드', items: ['questions', 'wiki'] },
+  { label: '내 기록', items: ['dashboard'] },
+  { label: '매장', items: ['shop'] },
+];
+
 export default function App() {
   const [nav, setNav] = useState<NavSection>('dashboard');
   const [recipeSubTab, setRecipeSubTab] = useState<RecipeSubTab>('tool');
@@ -452,28 +459,12 @@ export default function App() {
             </span>
           </button>
 
-          {/* Zone 2: 4 Core Navigation Links */}
+          {/* Zone 2: Purpose-based navigation */}
           <nav
             aria-label="주요 메뉴"
-            className="hidden md:flex items-center gap-7 text-sm font-medium"
+            className="hidden md:flex items-center gap-5 text-sm font-medium"
           >
-            {NAV_ITEMS.map((item) => {
-              const active = nav === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setNav(item.id)}
-                  className={`py-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer border-b-2 ${
-                    active
-                      ? 'text-white border-[#D7A06E]'
-                      : 'text-white/60 border-transparent hover:text-white'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
+            {NAV_GROUPS.map((group) => <div key={group.label} className="flex items-center gap-3 border-l border-white/10 pl-4 first:border-l-0 first:pl-0"><span className="text-[9px] font-semibold uppercase tracking-[0.16em] text-white/35">{group.label}</span>{group.items.map((id) => { const item = NAV_ITEMS.find((entry) => entry.id === id); if (!item) return null; const active = nav === item.id; return <button key={item.id} type="button" onClick={() => setNav(item.id)} className={`py-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer border-b-2 ${active ? 'text-white border-[#D7A06E]' : 'text-white/60 border-transparent hover:text-white'}`}>{item.label}</button>; })}</div>)}
           </nav>
 
           {/* Zone 3: Single Primary Action */}
